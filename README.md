@@ -1,9 +1,3 @@
-> [!IMPORTANT]
-> Roblox has patched Fleasion, and it currently does not work. We have already fixed the issue, but the fix is not available to the public yet. There is **no estimated release date**.
-
-> [!CAUTION]
-> Official Fleasion downloads are published only on this repository's [Releases](https://github.com/fleasion/Fleasion/releases) page. The official website is [fleasion.github.io](https://fleasion.github.io/), and the official community is our [Discord server](https://discord.gg/hXyhKehEZF).
-
 # Crovane
 
 Crovane is the official Windows replacement for Fleasion. It replaces Roblox game assets in real time on Windows, letting you swap textures, audio, meshes, animations and other assets before they reach the game client.
@@ -16,7 +10,7 @@ Download the latest Windows build from the [Crovane Releases](https://github.com
 
 ## Usage
 
-1. **Launch Fleasion.**
+1. **Launch Crovane.**
 2. **Add replacements** in the Replacer tab.
 3. **Clear the cache** whenever you change replacements, so Roblox downloads the assets again through the proxy.
 4. **Launch Roblox.** Its traffic will go through the proxy.
@@ -31,7 +25,7 @@ Download the latest Windows build from the [Crovane Releases](https://github.com
 <details>
 <summary><b>System tray</b></summary>
 
-Fleasion runs in the background from the system tray. Left click the icon to show or hide the window. Right click it to open:
+Crovane runs in the background from the system tray. Left click the icon to show or hide the window. Right click it to open:
 
 - **Dashboard:** configure asset replacements.
 - **Delete Cache:** clear cached assets manually.
