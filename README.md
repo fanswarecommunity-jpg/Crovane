@@ -12,7 +12,6 @@ Download the latest Windows build from the [Crovane Releases](https://github.com
 
 Crovane offers two visual styles in **Settings > Appearance**: Fusion uses a crisp, structured layout with clear accent states; Glass uses translucent surfaces and rounded controls.
 
-
 1. **Launch Crovane.**
 2. **Add replacements** in the Replacer tab.
 3. **Clear the cache** whenever you change replacements, so Roblox downloads the assets again through the proxy.

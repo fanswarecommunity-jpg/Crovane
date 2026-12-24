@@ -125,11 +125,7 @@ MOD_CACHE_DIR = CONFIG_DIR / 'ModCache'
 def get_icon_path() -> Path | None:
     """Get the path to the application icon file."""
     base = Path(getattr(sys, '_MEIPASS', Path(__file__).parent.parent))
-    candidates = (
-        ('fleasionlogoHR.icns',)
-        if sys.platform == 'darwin'
-        else ('crovane.ico',)
-    )
+    candidates = ('fleasionlogoHR.icns',) if sys.platform == 'darwin' else ('crovane.ico',)
     for filename in candidates:
         path = base / filename
         if path.exists():

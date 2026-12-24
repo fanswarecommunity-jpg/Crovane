@@ -28,7 +28,7 @@ def fusion_stylesheet(palette: QPalette) -> str:
     hover = _wash(accent_color, 24)
     selected = _wash(accent_color, 42)
 
-    return f'''
+    return f"""
 QMainWindow, QDialog {{
     background-color: {window};
     color: {text};
@@ -191,4 +191,4 @@ QScrollBar::add-line, QScrollBar::sub-line {{
 QScrollBar::add-page, QScrollBar::sub-page {{
     background: transparent;
 }}
-'''.strip()
+""".strip()
