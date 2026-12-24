@@ -37,9 +37,9 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = 'https://github.com/fleasion/Fleasion'
-Issues = 'https://github.com/fleasion/Fleasion/issues'
-Releases = 'https://github.com/fleasion/Fleasion/releases'
+Repository = 'https://github.com/fanswarecommunity-jpg/Crovane'
+Issues = 'https://github.com/fanswarecommunity-jpg/Crovane/issues'
+Releases = 'https://github.com/fanswarecommunity-jpg/Crovane/releases'
 
 [project.scripts]
 fleasion = 'fleasion.__main__:main'
