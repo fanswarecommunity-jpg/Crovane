@@ -8,7 +8,16 @@ from functools import partial
 from typing import TYPE_CHECKING, Literal, cast, override
 
 from PySide6.QtCore import QByteArray, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QCloseEvent, QKeyEvent, QKeySequence, QPaintEvent, QPainter, QPen, QShortcut
+from PySide6.QtGui import (
+    QColor,
+    QCloseEvent,
+    QKeyEvent,
+    QKeySequence,
+    QPaintEvent,
+    QPainter,
+    QPen,
+    QShortcut,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -224,6 +233,7 @@ class DashboardWindow(QDialog):
         self._navigation_toggle = QToolButton(self._navigation_panel)
         self._navigation_toggle.setObjectName('DashboardNavToggle')
         self._navigation_toggle.setText('☰')
+        self._navigation_toggle.setFixedSize(36, 36)
         self._navigation_toggle.setToolTip(tr('ui.gui.replacer_config.dashboard'))
         self._navigation_toggle.setAccessibleName(tr('ui.gui.replacer_config.dashboard'))
         self._navigation_toggle.setCheckable(True)
@@ -296,7 +306,9 @@ class DashboardWindow(QDialog):
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
             button.setCheckable(True)
             button.setEnabled(self.tab_widget.isTabEnabled(index))
-            button.clicked.connect(partial(self._select_navigation_page, index))
+            button.clicked.connect(
+                lambda _checked=False, page_index=index: self._select_navigation_page(page_index)
+            )
             self._navigation_layout.addWidget(button)
             self._navigation_buttons.append(button)
         self._navigation_layout.addStretch()
