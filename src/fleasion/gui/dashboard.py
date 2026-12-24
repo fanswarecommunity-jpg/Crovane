@@ -8,8 +8,17 @@ from functools import partial
 from typing import TYPE_CHECKING, Literal, cast, override
 
 from PySide6.QtCore import QByteArray, QSize, Qt, Signal
-from PySide6.QtGui import QCloseEvent, QKeyEvent, QKeySequence, QPaintEvent, QShortcut
-from PySide6.QtWidgets import QApplication, QDialog, QTabWidget, QVBoxLayout, QWidget
+from PySide6.QtGui import QColor, QCloseEvent, QKeyEvent, QKeySequence, QPaintEvent, QPainter, QPen, QShortcut
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QTabWidget,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from fleasion.appearance import ACCENT_KEYS, COLOR_MODES, STYLES
 from fleasion.config.types import ProxyMode
@@ -47,6 +56,26 @@ if TYPE_CHECKING:
 
 _DEFAULT_WINDOW_SIZE = QSize(1280, 800)
 _MIN_WINDOW_SIZE = QSize(920, 600)
+
+
+class _DashboardNavigationPanel(QFrame):
+    """Drawer surface that stays translucent when the Glass appearance is active."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
+    @override
+    def paintEvent(self, event: QPaintEvent) -> None:
+        if glass.theme.active:
+            painter = QPainter(self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            color = QColor(255, 255, 255, 24)
+            border = QColor(255, 255, 255, 42)
+            painter.setBrush(color)
+            painter.setPen(QPen(border, 1))
+            painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 12, 12)
+        super().paintEvent(event)
 
 
 class DashboardWindow(QDialog):
@@ -177,9 +206,33 @@ class DashboardWindow(QDialog):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
 
-        # Create tab widget
+        # Pages keep the full work area; the tab list is an optional left drawer
         self.tab_widget = QTabWidget()
-        self.tab_widget.setObjectName('DashboardTabs')
+        self.tab_widget.setObjectName('DashboardPages')
+        self.tab_widget.setDocumentMode(True)
+        self.tab_widget.tabBar().hide()
+
+        content_row = QHBoxLayout()
+        content_row.setContentsMargins(12, 8, 12, 12)
+        content_row.setSpacing(10)
+        self._navigation_panel = _DashboardNavigationPanel(self)
+        self._navigation_panel.setObjectName('DashboardNavigation')
+        self._navigation_panel.setFixedWidth(44)
+        navigation_layout = QVBoxLayout(self._navigation_panel)
+        navigation_layout.setContentsMargins(4, 4, 4, 4)
+        navigation_layout.setSpacing(6)
+        self._navigation_toggle = QToolButton(self._navigation_panel)
+        self._navigation_toggle.setObjectName('DashboardNavToggle')
+        self._navigation_toggle.setText('☰')
+        self._navigation_toggle.setToolTip(tr('ui.gui.replacer_config.dashboard'))
+        self._navigation_toggle.setAccessibleName(tr('ui.gui.replacer_config.dashboard'))
+        self._navigation_toggle.setCheckable(True)
+        self._navigation_toggle.clicked.connect(self._toggle_navigation)
+        navigation_layout.addWidget(self._navigation_toggle)
+        self._navigation_buttons: list[QToolButton] = []
+        self._navigation_layout = navigation_layout
+        content_row.addWidget(self._navigation_panel)
+        content_row.addWidget(self.tab_widget, 1)
 
         # Create Replacer tab
         self._macos_rosemary_launch = self._create_macos_rosemary_launch()
@@ -220,7 +273,8 @@ class DashboardWindow(QDialog):
             self._tab_indices[name] = index
             self.tab_widget.setTabEnabled(index, False)  # ruff: ignore[boolean-positional-value-in-call]
 
-        main_layout.addWidget(self.tab_widget)
+        self._build_navigation_buttons()
+        main_layout.addLayout(content_row)
 
         self.setLayout(main_layout)
         self.set_proxy_features_enabled(self.app_config.settings.proxy_features_enabled)
@@ -231,6 +285,43 @@ class DashboardWindow(QDialog):
         self._command_palette = command_palette.install(self, self._palette_commands)
         glass.theme.configure(self.app_config.settings)
         glass.theme.attach(self)
+
+    def _build_navigation_buttons(self) -> None:
+        """Build the left drawer from the page labels already registered in Qt."""
+        for index in range(self.tab_widget.count()):
+            button = QToolButton(self._navigation_panel)
+            button.setObjectName('DashboardNavItem')
+            button.setText(self.tab_widget.tabText(index))
+            button.setToolTip(self.tab_widget.tabText(index))
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+            button.setCheckable(True)
+            button.setEnabled(self.tab_widget.isTabEnabled(index))
+            button.clicked.connect(partial(self._select_navigation_page, index))
+            self._navigation_layout.addWidget(button)
+            self._navigation_buttons.append(button)
+        self._navigation_layout.addStretch()
+        self.tab_widget.currentChanged.connect(self._sync_navigation_buttons)
+        self._sync_navigation_buttons(self.tab_widget.currentIndex())
+
+    def _select_navigation_page(self, index: int) -> None:
+        if self.tab_widget.isTabEnabled(index):
+            self.tab_widget.setCurrentIndex(index)
+            self._set_navigation_expanded(False)
+
+    def _toggle_navigation(self, expanded: bool) -> None:
+        self._set_navigation_expanded(expanded)
+
+    def _set_navigation_expanded(self, expanded: bool) -> None:
+        self._navigation_panel.setFixedWidth(224 if expanded else 44)
+        self._navigation_toggle.setChecked(expanded)
+        for button in self._navigation_buttons:
+            button.setVisible(expanded)
+        self._navigation_panel.update()
+
+    def _sync_navigation_buttons(self, current_index: int) -> None:
+        for index, button in enumerate(self._navigation_buttons):
+            button.setChecked(index == current_index)
+            button.setEnabled(self.tab_widget.isTabEnabled(index))
 
     def _create_macos_rosemary_launch(self) -> ManagedRobloxLaunch | None:
         """Create the managed Roblox launcher, which other tabs find on their window."""
@@ -254,6 +345,7 @@ class DashboardWindow(QDialog):
         layout = cast('QVBoxLayout', page.layout())
         layout.addWidget(widget)
         self.tab_widget.setTabEnabled(self._tab_indices[name], enabled)
+        self._sync_navigation_buttons(self.tab_widget.currentIndex())
         glass.chrome.sync_dashboard_tabs(self)
         self.set_proxy_features_enabled(self.app_config.settings.proxy_features_enabled)
         if name == 'settings' and self._pending_open_settings_tab:
