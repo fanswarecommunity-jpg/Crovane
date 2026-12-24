@@ -1,0 +1,189 @@
+name: Build PyInstaller Packages
+
+on:
+  workflow_call:
+    outputs:
+      app_version:
+        description: Application version from pyproject.toml.
+        value: ${{ jobs.prepare.outputs.app_version }}
+      artifact_version:
+        description: Version label used for build artifact filenames.
+        value: ${{ jobs.prepare.outputs.artifact_version }}
+      is_prerelease:
+        description: Whether the canonical application version is a prerelease.
+        value: ${{ jobs.prepare.outputs.is_prerelease }}
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+env:
+  PYTHONHASHSEED: '0'
+  SOURCE_DATE_EPOCH: '0'
+  LC_ALL: C.UTF-8
+  TZ: UTC
+
+jobs:
+  prepare:
+    name: Prepare package metadata
+    runs-on: ubuntu-latest
+    outputs:
+      app_version: ${{ steps.version.outputs.app_version }}
+      artifact_version: ${{ steps.version.outputs.artifact_version }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
+    steps:
+      - name: Checkout ref
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Resolve build versions
+        id: version
+        run: |
+          app_version="$(uv version --short)"
+          artifact_version="$(uv run --no-project --with packaging python src/fleasion/version.py --artifact-version "$app_version")"
+          if [ "$app_version" = "$artifact_version" ]; then
+            is_prerelease=false
+          else
+            is_prerelease=true
+          fi
+          echo "app_version=$app_version" >> "$GITHUB_OUTPUT"
+          echo "artifact_version=$artifact_version" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$is_prerelease" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            artifact_name: Fleasion-v${{ needs.prepare.outputs.artifact_version }}-Windows.exe
+            artifact_path: dist/Fleasion-v*-Windows.exe
+          - name: Linux
+            os: ubuntu-latest
+            artifact_name: Fleasion-v${{ needs.prepare.outputs.artifact_version }}-Linux
+            artifact_path: dist/Fleasion-v*-Linux
+          - name: macOS
+            os: macos-latest
+            artifact_name: Fleasion-v${{ needs.prepare.outputs.artifact_version }}-MacOS-Universal.zip
+            artifact_path: dist/Fleasion-v*-MacOS-Universal.zip
+
+    steps:
+      - name: Checkout ref
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install
+
+      # uv sync builds libfleasion with Cargo; reuse its compiled dependencies
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: libfleasion
+
+      - name: Sync dependencies
+        run: uv sync --locked --group dev
+
+      # NumPy 2.4+ wheels require x86-64-v2, which drops CPUs that the old
+      # NumPy 2.3 Windows pin still supported. Rebuild the locked version with
+      # no compiled baseline; runtime dispatch keeps SIMD kernels on newer CPUs
+      - name: Restore NumPy wheel
+        id: numpy-cache
+        if: runner.os == 'Windows'
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/numpy-wheel
+          # Old wheels restored by prefix are rebuilt when the locked NumPy changes
+          key: >-
+            ${{ format('numpy-no-baseline-v3-{0}-{1}-{2}-{3}',
+              runner.os,
+              runner.arch,
+              hashFiles('.python-version', 'src/fleasion/scripts/ci/numpy_wheel.py'),
+              hashFiles('uv.lock')) }}
+          restore-keys: >-
+            ${{ format('numpy-no-baseline-v3-{0}-{1}-{2}-',
+              runner.os,
+              runner.arch,
+              hashFiles('.python-version', 'src/fleasion/scripts/ci/numpy_wheel.py')) }}
+
+      - name: Install NumPy without a CPU baseline
+        if: runner.os == 'Windows'
+        run: uv run --no-sync python -m fleasion.scripts.ci.numpy_wheel --wheel-dir '${{ runner.temp }}/numpy-wheel'
+
+      # Save right away so a later failure doesn't throw away the compiled wheel
+      - name: Save NumPy wheel
+        if: runner.os == 'Windows' && steps.numpy-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/numpy-wheel
+          key: ${{ steps.numpy-cache.outputs.cache-primary-key }}
+
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libportaudio2 libpipewire-0.3-0 libspa-0.2-modules libpulse0
+
+      - name: Test Windows Qt startup path
+        if: runner.os == 'Windows'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: >
+          uv run pytest -q
+          tests/test_qt_startup_diagnostics.py
+
+      - name: Test macOS proxy helper
+        if: runner.os == 'macOS'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: >
+          uv run pytest -q
+          tests/test_macos_proxy_helper.py
+          tests/test_logging.py
+          tests/test_autostart.py
+
+      - name: Install Rosetta
+        if: runner.os == 'macOS'
+        run: sudo softwareupdate --install-rosetta --agree-to-license
+
+      # The Intel slice's uv runs under Rosetta but calls the arm64 Cargo, which
+      # cross-compiles libfleasion for this target
+      - name: Install Rust's Intel target
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin
+
+      - name: Build package
+        run: uv run build
+
+      - name: Verify Windows runtime payload
+        if: runner.os == 'Windows'
+        run: uv run python -m fleasion.scripts.ci.payload.windows
+
+      - name: Verify Linux runtime payload
+        if: runner.os == 'Linux'
+        run: uv run python -m fleasion.scripts.ci.payload.linux
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_path }}
+          archive: false
+          if-no-files-found: error

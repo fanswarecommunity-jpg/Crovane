@@ -1,0 +1,173 @@
+"""Builders for proxy collaborators that tests attach to fake proxy masters."""
+
+from __future__ import annotations
+
+import itertools
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any
+
+from fleasion.config.settings import Settings
+from fleasion.config.types import ProxyMode
+from fleasion.proxy.options import RuntimeOptions
+from fleasion.proxy.replacement_index import ReplacementSnapshot
+from fleasion.proxy.runtime.linux_client import LinuxClientSession
+from fleasion.utils.linux.client_keys import LinuxClientKey
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from fleasion.config.replacements import FilteredReplacements
+    from fleasion.config.types import ReplacementMaps
+    from fleasion.proxy.addons.texture_stripper import TextureStripper
+    from fleasion.proxy.master import ProxyMaster
+    from fleasion.utils.linux.client_registry import LinuxClientInstallation
+
+
+def linux_session(
+    key: str | None = None,
+    *,
+    installation: LinuxClientInstallation | None = None,
+    env_proxy_override_key: str | None = None,
+    hosts_keylog_active: bool = False,
+    native_keylog_armed: bool = False,
+) -> LinuxClientSession:
+    """A Linux client session in the given state, without touching the system."""
+    session = LinuxClientSession(installation)
+    # Real sessions only ever hold enum members, which identity checks rely on
+    session.key = LinuxClientKey(key) if key is not None else session.key
+    session.env_proxy_override_key = (
+        LinuxClientKey(env_proxy_override_key) if env_proxy_override_key is not None else None
+    )
+    session.hosts_keylog_active = hosts_keylog_active
+    session.native_keylog_armed = native_keylog_armed
+    return session
+
+
+class DisabledFeature:
+    """Stands in for an addon a test does not exercise: always switched off."""
+
+    @staticmethod
+    def is_enabled() -> bool:
+        return False
+
+    @staticmethod
+    def custom_flags_enabled() -> bool:
+        return False
+
+    @staticmethod
+    def prepare_for_player_launch() -> None:
+        return None
+
+    @staticmethod
+    def prime_startup_flag_cache() -> bool:
+        return False
+
+
+_ADDONS = ('username_spoofer', 'profile_picture_spoofer', 'custom_fflag_modifier')
+
+
+def attach_runtime(proxy: ProxyMaster) -> ProxyMaster:
+    """Give a ``ProxyMaster.__new__`` double the state ``__init__`` sets.
+
+    Addons the test has not set are switched off, and the Linux session starts
+    empty so the host's configured client never leaks into a test.
+    """
+    proxy._init_runtime_state(LinuxClientSession(None))  # pyright: ignore[reportPrivateUsage]
+    vars(proxy).setdefault('runtime', RuntimeOptions())
+    vars(proxy).setdefault('replacements', StaticReplacements())
+    for name in _ADDONS:
+        vars(proxy).setdefault(name, DisabledFeature())
+    return proxy
+
+
+def fake_settings(**overrides: object) -> Settings:
+    """Settings as ProxyMaster sees them on a fresh install in Hosts mode, with overrides."""
+    return Settings.model_validate(
+        {'proxy_mode': ProxyMode.HOSTS, 'clear_cache_on_launch': False, **overrides}
+    )
+
+
+#
+# Replacement maps
+#
+
+_NO_MAPS: ReplacementMaps = ({}, set(), {}, {})
+
+
+_SOURCE_GENERATIONS = itertools.count(1)
+"""Gives every static source its own generation, so swapping sources reads as a rebuild."""
+
+
+class StaticReplacements:
+    """A replacement source holding the maps a test gives it."""
+
+    def __init__(
+        self,
+        maps: ReplacementMaps = _NO_MAPS,
+        filtered: FilteredReplacements | None = None,
+        enabled_configs: tuple[str, ...] = (),
+    ) -> None:
+        self._snapshot = ReplacementSnapshot(maps, filtered or {}, enabled_configs)
+        self.generation = next(_SOURCE_GENERATIONS)
+
+    def current(self) -> ReplacementSnapshot:
+        return self._snapshot
+
+
+class ConfigReplacements:
+    """A replacement source over a test config's ``get_all_replacements``.
+
+    Like the real index, it makes a new snapshot only when the maps change,
+    so cached routes survive repeated reads of the same maps. Bumping the
+    fake's ``replacements_generation`` stands in for a rebuild.
+    """
+
+    def __init__(self, config: object) -> None:
+        self._config = config
+        self._snapshot: ReplacementSnapshot | None = None
+        self._generation: object = None
+
+    @property
+    def generation(self) -> int:
+        generation = getattr(self._config, 'replacements_generation', 0)
+        return generation if isinstance(generation, int) else 0
+
+    def current(self) -> ReplacementSnapshot:
+        config: Any = self._config
+        maps: ReplacementMaps = config.get_all_replacements()
+        getter: Any = getattr(config, 'get_filtered_replacements', None)
+        filtered: FilteredReplacements = getter() if getter is not None else {}
+        enabled = tuple(getattr(config, 'enabled_configs', ()))
+        generation = getattr(config, 'replacements_generation', 0)
+        candidate = ReplacementSnapshot(maps, filtered, enabled)
+        if self._snapshot is None or self._snapshot != candidate or generation != self._generation:
+            self._snapshot = candidate
+            self._generation = generation
+        return self._snapshot
+
+
+def replacements_from(config: object) -> ConfigReplacements:
+    """Serve a test config's maps to a texture stripper."""
+    return ConfigReplacements(config)
+
+
+def use_replacements(stripper: TextureStripper, maps: ReplacementMaps) -> None:
+    """Make ``maps`` the stripper's current maps, as the index would after a rebuild."""
+    current = stripper.replacements.current()
+    if current.maps != maps:
+        stripper.replacements = StaticReplacements(maps, current.filtered, current.enabled_configs)
+
+
+class FakeReplacements(ConfigReplacements):
+    """A replacement source built from the callables a fake stripper used to hold."""
+
+    def __init__(
+        self,
+        *,
+        get_all_replacements: Callable[[], object],
+        get_filtered_replacements: Callable[[], object] | None = None,
+    ) -> None:
+        fake = SimpleNamespace(get_all_replacements=get_all_replacements)
+        if get_filtered_replacements is not None:
+            fake.get_filtered_replacements = get_filtered_replacements
+        super().__init__(fake)
