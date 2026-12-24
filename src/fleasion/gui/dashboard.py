@@ -84,6 +84,7 @@ class _DashboardNavigationPanel(QFrame):
             painter.setBrush(color)
             painter.setPen(QPen(border, 1))
             painter.drawRoundedRect(self.rect().adjusted(0, 0, -1, -1), 12, 12)
+            painter.end()
         super().paintEvent(event)
 
 
