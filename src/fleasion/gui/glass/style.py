@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 TEXT: Final = '#f5f7fb'
 
 # Corner radius of windows, group boxes and tables
-RADIUS: Final = 14
+RADIUS: Final = 18
 
 #
 # Colours
