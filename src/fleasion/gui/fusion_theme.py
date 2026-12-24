@@ -33,6 +33,28 @@ QMainWindow, QDialog {{
     background-color: {window};
     color: {text};
 }}
+QFrame#DashboardNavigation {{
+    background-color: {surface};
+    border: 1px solid {border};
+    border-radius: 12px;
+}}
+QToolButton#DashboardNavToggle, QToolButton#DashboardNavItem {{
+    min-height: 34px;
+    padding: 4px 10px;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 8px;
+}}
+QToolButton#DashboardNavToggle:hover, QToolButton#DashboardNavItem:hover {{
+    background-color: {hover};
+    border-color: {border};
+}}
+QToolButton#DashboardNavItem:checked {{
+    color: {accent};
+    background-color: {selected};
+    border-color: {accent};
+    font-weight: 600;
+}}
 QPushButton, QToolButton {{
     min-height: 28px;
     padding: 4px 12px;
