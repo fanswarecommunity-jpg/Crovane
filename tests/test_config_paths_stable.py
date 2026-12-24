@@ -49,7 +49,7 @@ def test_unreadable_existing_settings_fail_without_resetting_or_rewriting(
     path = tmp_path / 'settings.json'
     path.write_text(invalid_data, encoding='utf-8')
 
-    with pytest.raises(SettingsLoadError, match='Fleasion settings'):
+    with pytest.raises(SettingsLoadError, match='Crovane settings'):
         AppConfig.load()
 
     assert path.read_text(encoding='utf-8') == invalid_data
