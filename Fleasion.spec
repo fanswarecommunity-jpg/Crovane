@@ -319,7 +319,7 @@ try:
 except (OSError, ValueError) as exc:
     msg = f'Could not resolve the Fleasion build version: {exc}'
     raise SystemExit(msg) from exc
-_exe_name = f'Fleasion-v{_artifact_version}'
+_exe_name = f'Crovane-v{_artifact_version}'
 try:
     _distribution_version = distribution_version('fleasion')
 except PackageNotFoundError as e:
