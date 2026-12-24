@@ -215,7 +215,7 @@ Every asset type Roblox uses, including images, decals, audio, meshes, animation
 
 Settings are stored in:
 
-- `%LocalAppData%\FleasionNT\` on Windows
+- `%LocalAppData%\Crovane\` on Windows
 - `~/Library/Application Support/Crovane/` on macOS
 - `~/.config/Crovane/` on Linux
 
