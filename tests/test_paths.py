@@ -38,9 +38,9 @@ def test_linux_config_dir_uses_xdg_config_home(
 
     paths = _load_paths_module(monkeypatch, tmp_path, xdg_config_home=xdg_config_home)
 
-    assert xdg_config_home / 'Fleasion' == paths.CONFIG_DIR
-    assert xdg_config_home / 'Fleasion' / 'settings.json' == paths.CONFIG_FILE
-    assert xdg_config_home / 'Fleasion' / 'configs' == paths.CONFIGS_FOLDER
+    assert xdg_config_home / 'Crovane' == paths.CONFIG_DIR
+    assert xdg_config_home / 'Crovane' / 'settings.json' == paths.CONFIG_FILE
+    assert xdg_config_home / 'Crovane' / 'configs' == paths.CONFIGS_FOLDER
 
 
 def test_linux_config_dir_defaults_to_home_dot_config(
