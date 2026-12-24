@@ -4,34 +4,15 @@
 > [!CAUTION]
 > Official Fleasion downloads are published only on this repository's [Releases](https://github.com/fleasion/Fleasion/releases) page. The official website is [fleasion.github.io](https://fleasion.github.io/), and the official community is our [Discord server](https://discord.gg/hXyhKehEZF).
 
-# Fleasion
+# Crovane
 
-Fleasion replaces Roblox game assets in real time on Windows, macOS and Linux (Sober). It runs a local proxy between Roblox and its servers, so you can swap textures, audio, meshes, animations and other assets before they reach the game client.
+Crovane is the official Windows replacement for Fleasion. It replaces Roblox game assets in real time on Windows, letting you swap textures, audio, meshes, animations and other assets before they reach the game client.
 
-For help or content requests, join our Discord server.
-
-<a href="https://discord.gg/hXyhKehEZF">
-    <img src="https://invidget.switchblade.xyz/hXyhKehEZF" alt="Join our Discord server">
-</a>
+For help or content requests, join our [Discord server](https://discord.gg/hXyhKehEZF).
 
 ## Installation
 
-Download the latest build from the [Releases](https://github.com/fleasion/Fleasion/releases) page. Python is not required.
-
-To run Fleasion from source, build it, or contribute code, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-<details>
-<summary><b>Troubleshooting installation</b></summary>
-
-- **`DLL load failed` on Windows:** move the `.exe` to a different folder, such as Documents. Windows can load incompatible DLLs from the folder the `.exe` is in. Also clear your `%temp%` folder to remove stale `_MEI` folders.
-- **The GUI does not start on Linux:** install PortAudio using your distribution's package manager.
-- **Arch based distributions** also need Qt's native widgets package:
-
-  ```bash
-  sudo pacman -S --needed qt6-base
-  ```
-
-</details>
+Download the latest Windows build from the [Crovane Releases](https://github.com/fanswarecommunity-jpg/Crovane/releases) page. Python is not required.
 
 ## Usage
 
