@@ -68,18 +68,21 @@ def _migrate_config_dir(legacy: Path, current: Path) -> None:
         try:
             legacy.replace(current)
         except OSError:
-            shutil.copytree(legacy, current)
+            shutil.copytree(legacy, current, dirs_exist_ok=True)
         return
 
     for item in legacy.iterdir():
         destination = current / item.name
+        if destination.is_dir() and item.is_dir():
+            _migrate_config_dir(item, destination)
+            continue
         if destination.exists():
             continue
         try:
             item.replace(destination)
         except OSError:
             if item.is_dir():
-                shutil.copytree(item, destination)
+                shutil.copytree(item, destination, dirs_exist_ok=True)
             else:
                 shutil.copy2(item, destination)
 
