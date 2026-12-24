@@ -78,7 +78,7 @@ def _project_url(label: str) -> str:
 
 
 APP_METADATA = AppMetadata(
-    name='Fleasion',
+    name='Crovane',
     version=__version__,
     dist_info=DistInfo.load(),
     from_source=not getattr(sys, 'frozen', False),
