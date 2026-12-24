@@ -346,7 +346,7 @@ _bundled_legacy_macos_helper = Path('dist/fleasion-proxy-helper')
 _bundled_linux_helper = Path('dist/fleasion-linux-proxy-helper')
 
 datas: list[CollectionEntry] = [
-    ('src/fleasion/fleasionlogoHR.ico', '.'),
+    ('src/fleasion/crovane.ico', '.'),
     ('src/fleasion/fleasionlogoHR.icns', '.'),
     ('src/fleasion/macos_proxy_helper_daemon.py', '.'),
     ('src/fleasion/modifications/bundled/empty.mp3', 'fleasion/modifications/bundled'),
@@ -530,7 +530,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=(
-        ['src/fleasion/fleasionlogoHR.ico']
+        ['src/fleasion/crovane.ico']
         if sys.platform == 'win32'
         else ['src/fleasion/fleasionlogoHR.icns']
         if sys.platform == 'darwin'
