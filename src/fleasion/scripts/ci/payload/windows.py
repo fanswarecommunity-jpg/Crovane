@@ -37,7 +37,7 @@ GRAPHICS_PAYLOADS = ('QtOpenGL', 'opengl32sw.dll')
 
 def verify(dist: Path) -> list[str]:
     """Return every problem found in the Windows executable's archive."""
-    executable = find_one(dist, 'Fleasion-v*-Windows.exe')
+    executable = find_one(dist, 'Crovane-v*-Windows.exe')
     if executable is None:
         return [f'Could not find the Windows executable in {dist}/.']
 
