@@ -88,7 +88,7 @@ class _DashboardNavigationPanel(QFrame):
 
 
 class DashboardWindow(QDialog):
-    """Fleasion's main window, with a tab for each feature."""
+    """Crovane's main window, with a tab for each feature."""
 
     first_painted = Signal()
 
