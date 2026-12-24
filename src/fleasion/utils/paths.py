@@ -1,6 +1,7 @@
 """Application paths and constants."""
 
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -59,14 +60,46 @@ def _get_local_appdata() -> Path:
     return USER_HOME
 
 
+def _migrate_config_dir(legacy: Path, current: Path) -> None:
+    """Move old app data into the Crovane folder without overwriting files."""
+    if legacy == current or not legacy.is_dir():
+        return
+    if not current.exists():
+        try:
+            legacy.replace(current)
+        except OSError:
+            shutil.copytree(legacy, current)
+        return
+
+    for item in legacy.iterdir():
+        destination = current / item.name
+        if destination.exists():
+            continue
+        try:
+            item.replace(destination)
+        except OSError:
+            if item.is_dir():
+                shutil.copytree(item, destination)
+            else:
+                shutil.copy2(item, destination)
+
+
 def _get_config_dir() -> Path:
-    """Return Crovane's configuration directory at its stable legacy path."""
+    """Return Crovane's configuration directory after migrating older app data."""
     if sys.platform.startswith('linux'):
         xdg_config_home = os.environ.get('XDG_CONFIG_HOME')
-        if xdg_config_home:
-            return Path(os.path.expandvars(xdg_config_home)).expanduser() / APP_METADATA.name
-        return USER_HOME / '.config' / APP_METADATA.name
-    return LOCAL_APPDATA / 'FleasionNT'
+        base = (
+            Path(os.path.expandvars(xdg_config_home)).expanduser()
+            if xdg_config_home
+            else USER_HOME / '.config'
+        )
+        current = base / 'Crovane'
+        _migrate_config_dir(base / APP_METADATA.name, current)
+        return current
+
+    current = LOCAL_APPDATA / 'Crovane'
+    _migrate_config_dir(LOCAL_APPDATA / 'FleasionNT', current)
+    return current
 
 
 # Platform paths
@@ -102,7 +135,7 @@ CONFIG_FILE = CONFIG_DIR / 'settings.json'
 CONFIGS_FOLDER = CONFIG_DIR / 'configs'
 FASTFLAG_PROFILES_FOLDER = CONFIG_DIR / 'FastFlagProfiles'
 LOGS_DIR = CONFIG_DIR / 'logs'
-LOG_FILE = LOGS_DIR / 'fleasion.log'
+LOG_FILE = LOGS_DIR / 'crovane.log'
 
 # Proxy CA cert directory (replaces MITMPROXY_DIR)
 PROXY_CA_DIR = CONFIG_DIR / 'proxy_ca'
