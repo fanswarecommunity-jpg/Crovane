@@ -93,8 +93,8 @@ class SettingsFile:
     Saving waits ``SAVE_DELAY_SECONDS`` after the last change. Code that must
     reach the disk before the process restarts or exits calls ``flush``.
 
-    If another program edited the file since Fleasion last wrote it, a save
-    keeps those edits for every setting Fleasion hasn't changed meanwhile.
+    If another program edited the file since Crovane last wrote it, a save
+    keeps those edits for every setting Crovane hasn't changed meanwhile.
 
     Attributes
     ----------
@@ -103,7 +103,7 @@ class SettingsFile:
     layout : Layout
         How windows and tables were last arranged.
     state : AppState
-        What Fleasion has already done or shown on this machine.
+        What Crovane has already done or shown on this machine.
     """
 
     def __init__(self, path: Path, stored: JsonObject | None = None) -> None:
@@ -162,9 +162,9 @@ class SettingsFile:
                 load_json_file(path) if rewrite else decode_json(path.read_bytes())[0]
             )
         except (json.JSONDecodeError, OSError, TypeError, UnicodeDecodeError) as exc:
-            raise SettingsLoadError(path, 'Could not read existing Fleasion settings') from exc
+            raise SettingsLoadError(path, 'Could not read existing Crovane settings') from exc
         if loaded is None:
-            raise SettingsLoadError(path, 'Existing Fleasion settings are not a JSON object')
+            raise SettingsLoadError(path, 'Existing Crovane settings are not a JSON object')
         return loaded
 
     @staticmethod
@@ -249,7 +249,7 @@ class SettingsFile:
             self._start_timer(SAVE_DELAY_SECONDS)
 
     def _edited_elsewhere(self) -> bool:
-        """Whether another program wrote the file since Fleasion last did."""
+        """Whether another program wrote the file since Crovane last did."""
         signature = file_signature(self.path)
         return signature is not None and signature != self._last_written
 
