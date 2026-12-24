@@ -24,9 +24,9 @@ def _record_found(values: list[tuple[str, str]]) -> Callable[[str, str], None]:
     return record
 
 
-_REPOSITORY_URL = 'https://github.com/fleasion/Fleasion'
-_LATEST_RELEASE_API = 'https://api.github.com/repos/fleasion/Fleasion/releases/latest'
-_RELEASES_API = 'https://api.github.com/repos/fleasion/Fleasion/releases'
+_REPOSITORY_URL = 'https://github.com/fanswarecommunity-jpg/Crovane'
+_LATEST_RELEASE_API = 'https://api.github.com/repos/fanswarecommunity-jpg/Crovane/releases/latest'
+_RELEASES_API = 'https://api.github.com/repos/fanswarecommunity-jpg/Crovane/releases'
 
 
 def _resolver(current_version: str) -> UpdateResolver:
@@ -96,8 +96,8 @@ def test_resolver_caches_parsed_configuration(monkeypatch: pytest.MonkeyPatch) -
     resolver = _resolver('2.4.0b1')
 
     assert resolver.parsed_current_version is resolver.parsed_current_version
-    assert resolver.repository_slug == 'fleasion/Fleasion'
-    assert resolver.releases_page.endswith('/fleasion/Fleasion/releases/latest')
+    assert resolver.repository_slug == 'fanswarecommunity-jpg/Crovane'
+    assert resolver.releases_page.endswith('/fanswarecommunity-jpg/Crovane/releases/latest')
     assert resolver.release_api == _RELEASES_API
     assert resolver.parsed_repository_url is resolver.parsed_repository_url
     assert urlsplit_calls == [_REPOSITORY_URL]
