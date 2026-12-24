@@ -216,7 +216,7 @@ Every asset type Roblox uses, including images, decals, audio, meshes, animation
 Settings are stored in:
 
 - `%LocalAppData%\FleasionNT\` on Windows
-- `~/Library/Application Support/FleasionNT/` on macOS
+- `~/Library/Application Support/Crovane/` on macOS
 - `~/.config/Crovane/` on Linux
 
 <details>
@@ -231,7 +231,7 @@ Settings are stored in:
 | `Exports/` | Exported assets |
 | `PreJsons/` | Community preset data |
 | `proxy_ca/` | Generated CA certificate and per host certificates |
-| `logs/fleasion.log` | Application and proxy log |
+| `logs/crovane.log` | Application and proxy log |
 | `Temp/ConvertedMeshes/` | Temporary OBJ and mesh conversions |
 
 </details>
