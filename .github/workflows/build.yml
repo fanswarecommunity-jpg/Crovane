@@ -67,16 +67,8 @@ jobs:
         include:
           - name: Windows
             os: windows-latest
-            artifact_name: Fleasion-v${{ needs.prepare.outputs.artifact_version }}-Windows.exe
-            artifact_path: dist/Fleasion-v*-Windows.exe
-          - name: Linux
-            os: ubuntu-latest
-            artifact_name: Fleasion-v${{ needs.prepare.outputs.artifact_version }}-Linux
-            artifact_path: dist/Fleasion-v*-Linux
-          - name: macOS
-            os: macos-latest
-            artifact_name: Fleasion-v${{ needs.prepare.outputs.artifact_version }}-MacOS-Universal.zip
-            artifact_path: dist/Fleasion-v*-MacOS-Universal.zip
+            artifact_name: Crovane-v${{ needs.prepare.outputs.artifact_version }}-Windows.exe
+            artifact_path: dist/Crovane-v*-Windows.exe
 
     steps:
       - name: Checkout ref
