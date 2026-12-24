@@ -1,6 +1,6 @@
 # Crovane
 
-Crovane is the official Windows replacement for Fleasion. It replaces Roblox game assets in real time on Windows, letting you swap textures, audio, meshes, animations and other assets before they reach the game client.
+Crovane is the official Windows successor and replacement for Fleasion. It replaces Roblox game assets in real time on Windows, letting you swap textures, audio, meshes, animations and other assets before they reach the game client.
 
 For help or content requests, join our [Discord server](https://discord.gg/hXyhKehEZF).
 
@@ -10,13 +10,16 @@ Download the latest Windows build from the [Crovane Releases](https://github.com
 
 ## Usage
 
+Crovane offers two visual styles in **Settings > Appearance**: Fusion uses a crisp, structured layout with clear accent states; Glass uses translucent surfaces and rounded controls.
+
+
 1. **Launch Crovane.**
 2. **Add replacements** in the Replacer tab.
 3. **Clear the cache** whenever you change replacements, so Roblox downloads the assets again through the proxy.
 4. **Launch Roblox.** Its traffic will go through the proxy.
 
 > [!NOTE]
-> After changing anything in the Dashboard, clear your Roblox cache or restart Roblox. Fleasion can do this for you:
+> After changing anything in the Dashboard, clear your Roblox cache or restart Roblox. Crovane can do this for you:
 >
 > - **Clear Cache on Launch** (on by default) closes Roblox and deletes `rbx-storage.db` when the proxy starts.
 > - **Auto Delete Cache on Exit** (on by default) deletes the cache database when Roblox closes.
@@ -38,19 +41,19 @@ Crovane runs in the background from the system tray. Left click the icon to show
 <details>
 <summary><b>Run on boot</b></summary>
 
-Turn on **Settings > Run on Boot** to start Fleasion automatically:
+Turn on **Settings > Run on Boot** to start Crovane automatically:
 
 - **Windows** creates a per user Task Scheduler task that runs with your normal permissions.
 - **macOS** creates a per user LaunchAgent.
 - **Linux** creates a per user XDG autostart entry.
 
-Env Proxy launches at boot never ask for administrator access. In Hosts File mode, Fleasion may still request the platform helper or administrator access after it starts. **Settings > Create desktop/start menu integration on boot** adds or refreshes the launcher entry on every platform.
+Env Proxy launches at boot never ask for administrator access. In Hosts File mode, Crovane may still request the platform helper or administrator access after it starts. **Settings > Create desktop/start menu integration on boot** adds or refreshes the launcher entry on every platform.
 
 </details>
 
 ## How it works
 
-Fleasion runs a lightweight HTTPS proxy on your machine and supports two routing modes. When Roblox requests assets, Fleasion can:
+Crovane runs a lightweight HTTPS proxy on your machine and supports two routing modes. When Roblox requests assets, Crovane can:
 
 - **Replace** assets by ID, swapping one texture, sound or model for another.
 - **Remove** assets, such as stripping textures from a request entirely.
@@ -62,12 +65,12 @@ Everything happens locally on your machine.
 <details>
 <summary><b>Proxy modes</b></summary>
 
-- **Roblox Env Proxy** (default) listens on the loopback port `58443` and relaunches Roblox Player with proxy environment variables. If Windows has reserved that port, Fleasion picks another free loopback port automatically. This mode does not change your hosts file or use port 443. For clients using TLS splice, Fleasion decrypts traffic with the Player's session secrets without modifying `ssl/cacert.pem`; the legacy certificate-based transport remains available where needed.
-  - Microsoft Store and Xbox (GDK) Roblox is started through package aware activation with a scoped environment. If that is not available, Fleasion leaves the client alone and reports it instead of relaunching it.
+- **Roblox Env Proxy** (default) listens on the loopback port `58443` and relaunches Roblox Player with proxy environment variables. If Windows has reserved that port, Crovane picks another free loopback port automatically. This mode does not change your hosts file or use port 443. For clients using TLS splice, Crovane decrypts traffic with the Player's session secrets without modifying `ssl/cacert.pem`; the legacy certificate-based transport remains available where needed.
+  - Microsoft Store and Xbox (GDK) Roblox is started through package aware activation with a scoped environment. If that is not available, Crovane leaves the client alone and reports it instead of relaunching it.
   - Roblox Studio is never relaunched, intercepted, patched or closed in this mode.
 - **Hosts File** is the older compatibility mode. It points the intercepted Roblox hosts to localhost and uses port 443, so it still needs administrator access or the platform helper.
 
-Env Proxy runs the Fleasion app and proxy as your normal user on every platform. A one time administrator prompt may still appear to repair an unusually protected Roblox Player install or an old Windows autostart task.
+Env Proxy runs the Crovane app and proxy as your normal user on every platform. A one time administrator prompt may still appear to repair an unusually protected Roblox Player install or an old Windows autostart task.
 
 </details>
 
@@ -76,29 +79,29 @@ Env Proxy runs the Fleasion app and proxy as your normal user on every platform.
 
 The default TLS-splice transport on supported clients recovers Roblox's TLS session keys rather than installing a local CA or changing `DFFlagHttpUseEmbeddedCaCerts`. The legacy certificate-based transport can still patch Roblox's certificate bundle when selected. TLS certificate verification remains active.
 
-Sober's pinned bootstrap requests stay tunneled, and Linux interception starts after Sober's existing bootstrap delay unless native key logging is available. Fleasion's internal refresh-interval override is not persisted in your saved custom FastFlag list.
+Sober's pinned bootstrap requests stay tunneled, and Linux interception starts after Sober's existing bootstrap delay unless native key logging is available. Crovane's internal refresh-interval override is not persisted in your saved custom FastFlag list.
 
-When custom FastFlags are enabled, Fleasion merges your overrides into ClientSettings responses on all supported platforms. Windows additionally pre-seeds its remote-settings cache (`flag_cache.dat`) for startup delivery. **macOS and Linux do not write custom FastFlags to local Roblox ClientSettings files.** The separate, allowlisted presets in the Modifications menu still use local files normally.
+When custom FastFlags are enabled, Crovane merges your overrides into ClientSettings responses on all supported platforms. Windows additionally pre-seeds its remote-settings cache (`flag_cache.dat`) for startup delivery. **macOS and Linux do not write custom FastFlags to local Roblox ClientSettings files.** The separate, allowlisted presets in the Modifications menu still use local files normally.
 
 </details>
 
 <details>
 <summary><b>Linux client</b></summary>
 
-Fleasion supports the Sober Flatpak (`org.vinegarhq.Sober`). It uses Sober's asset overlay at `~/.var/app/org.vinegarhq.Sober/data/sober/asset_overlay` and writes Sober FastFlags to `~/.var/app/org.vinegarhq.Sober/config/sober/config.json`.
+Crovane supports the Sober Flatpak (`org.vinegarhq.Sober`). It uses Sober's asset overlay at `~/.var/app/org.vinegarhq.Sober/data/sober/asset_overlay` and writes Sober FastFlags to `~/.var/app/org.vinegarhq.Sober/config/sober/config.json`.
 
-Client paths, launch behavior, process detection and proxy support all go through a client registry, so other Linux clients can be added later without platform specific code spreading through Fleasion. Sober is currently the only supported client.
+Client paths, launch behavior, process detection and proxy support all go through a client registry, so other Linux clients can be added later without platform specific code spreading through Crovane. Sober is currently the only supported client.
 
 </details>
 
 <details>
 <summary><b>macOS notes</b></summary>
 
-- Fleasion finds standard Roblox, Froststrap managed `RobloxPlayer.app` versions and AppleBlox custom Roblox paths. It copies managed files and certificate state into Froststrap and AppleBlox restore snapshots. AppleBlox recreates `Contents/MacOS/ClientSettings` right before launch, so Fleasion also merges its allowed FastFlags into that file before Roblox reads it. Fleasion's values win when they conflict.
+- Crovane finds standard Roblox, Froststrap managed `RobloxPlayer.app` versions and AppleBlox custom Roblox paths. It copies managed files and certificate state into Froststrap and AppleBlox restore snapshots. AppleBlox recreates `Contents/MacOS/ClientSettings` right before launch, so Crovane also merges its allowed FastFlags into that file before Roblox reads it. Crovane's values win when they conflict.
 - The experimental Rosemary Env Proxy needs neither a privileged hosts-file helper nor a CA patch. The legacy macOS Hosts File mode still verifies its certificate setup before adding hosts entries.
-- To use the experimental Rosemary path, launch Roblox from within Fleasion. Launches from browser Roblox links or Finder bypass Fleasion's managed proxy. A separate, pinned Rosemary runtime uses `ROSEMARY_PREFIX_HOME=host` to reuse the existing user session.
+- To use the experimental Rosemary path, launch Roblox from within Crovane. Launches from browser Roblox links or Finder bypass Crovane's managed proxy. A separate, pinned Rosemary runtime uses `ROSEMARY_PREFIX_HOME=host` to reuse the existing user session.
 - Account Manager launches use Roblox auth ticket `roblox-player:` links on macOS. Place, private server, job ID and plain app launches are attempted, but Roblox may reject some of them. Opening Roblox normally uses the account already signed in to Roblox.
-- On first launch, Fleasion asks which browser is signed in to roblox.com. It reads that browser when a feature needs your Roblox login, so macOS may ask for permission to access browser data. Choose **Always Allow** to avoid approving it every time. Fleasion can also reuse a valid encrypted Chrome based cache. If the cache is ambiguous, Fleasion keeps it and skips repeat prompts at startup. To change browsers or import a login manually, use **Settings > Roblox Login** or **Miscellaneous > Account Manager > Import Browser Login**.
+- On first launch, Crovane asks which browser is signed in to roblox.com. It reads that browser when a feature needs your Roblox login, so macOS may ask for permission to access browser data. Choose **Always Allow** to avoid approving it every time. Crovane can also reuse a valid encrypted Chrome based cache. If the cache is ambiguous, Crovane keeps it and skips repeat prompts at startup. To change browsers or import a login manually, use **Settings > Roblox Login** or **Miscellaneous > Account Manager > Import Browser Login**.
 
 </details>
 
@@ -125,7 +128,7 @@ Client paths, launch behavior, process detection and proxy support all go throug
 <details>
 <summary><b>Custom FastFlags</b></summary>
 
-Fleasion can override Roblox FastFlags through the proxy while Roblox is running. Open **Fast Flags** in the Dashboard's **Modifications** tab to:
+Crovane can override Roblox FastFlags through the proxy while Roblox is running. Open **Fast Flags** in the Dashboard's **Modifications** tab to:
 
 - Edit custom FastFlags live, with changes applied through the proxy.
 - Import and export FastFlags as JSON.
@@ -133,7 +136,7 @@ Fleasion can override Roblox FastFlags through the proxy while Roblox is running
 - Pre-fill the Windows FastFlag cache so flags read at startup apply before the first refresh.
 
 > [!CAUTION]
-> Custom FastFlags bypass Roblox's small list of locally allowed flags, and **Roblox can ban your account for using them**. Fleasion asks you to confirm the risk before turning them on. Use them entirely at your own risk.
+> Custom FastFlags bypass Roblox's small list of locally allowed flags, and **Roblox can ban your account for using them**. Crovane asks you to confirm the risk before turning them on. Use them entirely at your own risk.
 
 </details>
 
@@ -215,7 +218,7 @@ Settings are stored in:
 
 - `%LocalAppData%\FleasionNT\` on Windows
 - `~/Library/Application Support/FleasionNT/` on macOS
-- `~/.config/Fleasion/` on Linux
+- `~/.config/Crovane/` on Linux
 
 <details>
 <summary><b>Files and folders</b></summary>
@@ -246,7 +249,7 @@ configs/
     └── stick.obj
 ```
 
-In the replacement field, `/StickObj/stick.obj` means "use `stick.obj` from the `StickObj` folder inside Fleasion's configs folder". This works the same on Windows, macOS and Linux. The **Browse** button and drag and drop use this format automatically when the file is inside a configs subfolder.
+In the replacement field, `/StickObj/stick.obj` means "use `stick.obj` from the `StickObj` folder inside Crovane's configs folder". This works the same on Windows, macOS and Linux. The **Browse** button and drag and drop use this format automatically when the file is inside a configs subfolder.
 
 - Asset folders can be nested up to 10 levels deep.
 - Config JSON files must stay at the root of `configs/`. JSON files inside asset folders are not listed as configs.

@@ -60,7 +60,7 @@ def _get_local_appdata() -> Path:
 
 
 def _get_config_dir() -> Path:
-    """Return Fleasion's app configuration directory."""
+    """Return Crovane's configuration directory at its stable legacy path."""
     if sys.platform.startswith('linux'):
         xdg_config_home = os.environ.get('XDG_CONFIG_HOME')
         if xdg_config_home:
@@ -126,9 +126,9 @@ def get_icon_path() -> Path | None:
     """Get the path to the application icon file."""
     base = Path(getattr(sys, '_MEIPASS', Path(__file__).parent.parent))
     candidates = (
-        ('fleasionlogoHR.icns', 'fleasionlogoHR.ico')
+        ('fleasionlogoHR.icns',)
         if sys.platform == 'darwin'
-        else ('crovane.ico', 'fleasionlogoHR.ico', 'fleasionlogoHR.icns')
+        else ('crovane.ico',)
     )
     for filename in candidates:
         path = base / filename

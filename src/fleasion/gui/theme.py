@@ -29,6 +29,7 @@ from fleasion.localization import tr
 from fleasion.widgets.style import ButtonOrderStyle, LayoutStyle
 
 from .appearance_events import AppearanceEvents
+from .fusion_theme import fusion_stylesheet
 
 if TYPE_CHECKING:
     from typing import Literal
@@ -204,25 +205,27 @@ class ThemeManager:
         try:
             if style == 'Fusion':
                 glass.theme.disable(app)
+                app.setStyleSheet('')
             base, widget_style = ThemeManager._resolve_palette(app, style, color_mode)
             ThemeManager.ensure_widget_style(app, widget_style)
             ThemeManager._theme_accent = ThemeManager.theme_colors().accent
             state.theme_accent = QColor(ThemeManager._theme_accent)
             if style == 'Glass':
+                app.setStyleSheet('')
                 # Glass keeps its own surfaces for Dark and Light and tints them otherwise
                 follows_palette = ThemeManager._effective_theme not in {'Dark', 'Light'}
                 state.base_palette = base if follows_palette else None
                 state.dark = luminance(base.window().color()) < 0.3
                 glass.theme.enable(app, accent=ThemeManager._accent, base_palette=base)
             else:
-                app.setPalette(
-                    apply_accent(
-                        base,
-                        ThemeManager._accent,
-                        system_accent=native_accent,
-                        theme_accent=ThemeManager._theme_accent,
-                    )
+                styled_palette = apply_accent(
+                    base,
+                    ThemeManager._accent,
+                    system_accent=native_accent,
+                    theme_accent=ThemeManager._theme_accent,
                 )
+                app.setPalette(styled_palette)
+                app.setStyleSheet(fusion_stylesheet(styled_palette))
             # Cached control pixmaps belong to the previous look
             QPixmapCache.clear()
             ThemeManager._refresh_widgets(app, style_changed=style_changed)
